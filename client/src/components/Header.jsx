@@ -8,7 +8,7 @@ import {
 
 import { Link } from 'react-router-dom'
 
-import { useAuth } from '../context/authContext'
+import { useAuth }  from '../context/useAuth.js'
 
 function Header({ onMenuClick }) {
 

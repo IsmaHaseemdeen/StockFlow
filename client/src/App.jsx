@@ -6,7 +6,7 @@ import {
   Navigate
 } from 'react-router-dom'
 
-import { AuthProvider } from './context/authContext'
+import { AuthProvider } from './context/AuthProvider.jsx'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import DashboardLayout from './layouts/DashboardLayout'

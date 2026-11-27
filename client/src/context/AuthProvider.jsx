@@ -1,17 +1,14 @@
-
 import {
-  createContext,
-  useContext,
   useEffect,
   useState
 } from 'react'
+
+import { AuthContext } from './AuthContext.js'
 
 import {
   login as loginRequest,
   getMe
 } from '../services/authService.js'
-
-const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
 
@@ -114,17 +111,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
 
   )
-}
-
-export function useAuth() {
-
-  const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error(
-      'useAuth must be used inside AuthProvider'
-    )
-  }
-
-  return context
 }
