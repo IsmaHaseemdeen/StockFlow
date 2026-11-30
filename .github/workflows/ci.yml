@@ -1,0 +1,172 @@
+name: StockFlow CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/cloud-ai-upgrade
+
+  pull_request:
+    branches:
+      - main
+      - feature/cloud-ai-upgrade
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # ==========================================
+  # Backend Testing and Security
+  # ==========================================
+
+  backend:
+    name: Backend Tests and Security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Check backend JavaScript syntax
+        run: |
+          node --check app.js
+          node --check server.js
+
+      - name: Run backend automated tests and coverage
+        run: npm run test:coverage
+
+      - name: Audit backend dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Audit backend production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
+  # ==========================================
+  # Frontend Testing and Code Quality
+  # ==========================================
+
+  frontend:
+    name: Frontend Tests and Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend automated tests
+        run: npm test
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build frontend production application
+        run: npm run build
+        env:
+          VITE_API_URL: /api
+
+      - name: Audit frontend dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Audit frontend production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
+  # ==========================================
+  # Docker Build Verification
+  # ==========================================
+
+  docker:
+    name: Docker Build Verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    needs:
+      - backend
+      - frontend
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify Docker installation
+        run: docker --version
+
+      - name: Verify Docker Compose installation
+        run: docker compose version
+
+      - name: Prepare temporary Compose environment
+        run: |
+          touch server/.env
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build backend Docker image
+        run: |
+          docker build \
+            -t stockflow-backend:ci \
+            ./server
+
+      - name: Build frontend Docker image
+        run: |
+          docker build \
+            --build-arg VITE_API_URL=/api \
+            -t stockflow-frontend:ci \
+            ./client
+
+      - name: Verify Docker images
+        run: |
+          docker image inspect stockflow-backend:ci
+          docker image inspect stockflow-frontend:ci
+
+      - name: Display Docker image sizes
+        run: docker images stockflow-*
+
+      - name: Clean temporary environment file
+        if: always()
+        run: rm -f server/.env
