@@ -438,3 +438,83 @@ test('Administrator can delete a product with zero stock', async () => {
 
     assert.equal(deletedProduct, null);
 });
+
+test('Staff cannot manually reindex the AI product collection', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/reindex')
+        .set('Authorization', `Bearer ${staffToken}`);
+
+    assert.equal(response.status, 403);
+
+});
+
+test('AI search rejects empty queries', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/search')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            query: '   '
+        });
+
+    assert.equal(response.status, 400);
+
+});
+
+test('AI search rejects oversized queries', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/search')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            query: 'a'.repeat(301)
+        });
+
+    assert.equal(response.status, 400);
+
+});
+
+test('AI search rejects invalid result limits', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/search')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            query: 'Office equipment',
+            limit: 100
+        });
+
+    assert.equal(response.status, 400);
+
+});
+
+test('AI search returns 503 when AI is disabled', async () => {
+
+    const previous = process.env.AI_ENABLED;
+
+    process.env.AI_ENABLED = 'false';
+
+    try {
+
+        const response = await request(app)
+            .post('/api/ai/search')
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({
+                query: 'Office equipment'
+            });
+
+        assert.equal(response.status, 503);
+
+    } finally {
+
+        if (previous === undefined) {
+            delete process.env.AI_ENABLED;
+        } else {
+            process.env.AI_ENABLED = previous;
+        }
+
+    }
+
+});
+

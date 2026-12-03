@@ -11,6 +11,7 @@ const supplierRoutes = require('./routes/supplierRoutes');
 const stockRoutes = require('./routes/stockRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const authRoutes = require('./routes/authRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 const {
     protect,
@@ -18,6 +19,8 @@ const {
 } = require('./middleware/authMiddleware');
 
 const app = express();
+
+// Middleware
 
 app.use(cors({
     origin: process.env.CLIENT_URL
@@ -47,7 +50,14 @@ app.get('/api/health', (req, res) => {
 
 });
 
+// Authentication routes
+
 app.use('/api/auth', authRoutes);
+
+// AI semantic search routes
+// Authentication and authorization handled in aiRoutes.js
+
+app.use('/api/ai', aiRoutes);
 
 // Restrict deletion to administrators
 
@@ -60,7 +70,7 @@ function restrictDelete(req, res, next) {
     next();
 }
 
-// Protected API routes
+// Protected inventory API routes
 
 app.use(
     '/api/products',
@@ -83,11 +93,23 @@ app.use(
     supplierRoutes
 );
 
-app.use('/api/dashboard', protect, dashboardRoutes);
+app.use(
+    '/api/dashboard',
+    protect,
+    dashboardRoutes
+);
 
-app.use('/api/stock', protect, stockRoutes);
+app.use(
+    '/api/stock',
+    protect,
+    stockRoutes
+);
 
-app.use('/api/orders', protect, orderRoutes);
+app.use(
+    '/api/orders',
+    protect,
+    orderRoutes
+);
 
 // Unknown endpoints
 

@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:24-bookworm-slim
 
 WORKDIR /app
 
@@ -8,7 +8,11 @@ RUN npm ci --omit=dev
 
 COPY . .
 
+RUN mkdir -p /app/.cache/huggingface \
+    && chown -R node:node /app/.cache
+
 ENV NODE_ENV=production
+ENV HF_CACHE_DIR=/app/.cache/huggingface
 
 EXPOSE 5000
 

@@ -13,13 +13,15 @@
     "seed:transactions": "node scripts/seedTransactions.js",
     "seed:orders": "node scripts/seedOrders.js",
     "seed:admin": "node scripts/seedAdmin.js",
-    "test:coverage": "node --test --experimental-test-coverage"
+    "test:coverage": "node --test --experimental-test-coverage",
+    "ai:index": "node scripts/indexProducts.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

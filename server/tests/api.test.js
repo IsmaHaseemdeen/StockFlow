@@ -72,3 +72,24 @@ test('Unknown API endpoint returns 404', async () => {
         'API endpoint not found'
     );
 });
+
+test('AI search rejects unauthenticated requests', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/search')
+        .send({
+            query: 'Office equipment'
+        });
+
+    assert.equal(response.status, 401);
+
+});
+
+test('AI reindex rejects unauthenticated requests', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/reindex');
+
+    assert.equal(response.status, 401);
+
+});
