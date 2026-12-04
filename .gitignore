@@ -33,3 +33,7 @@ coverage/
 # Postman local files
 .postman/
 postman/
+
+# Local AI model cache
+.cache/
+**/.cache/

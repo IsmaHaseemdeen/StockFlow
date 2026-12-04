@@ -1,0 +1,109 @@
+name: stockflow
+
+services:
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:6333:6333"
+
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+    networks:
+      - stockflow-network
+
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    env_file:
+      - ./server/.env
+
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      CLIENT_URL: http://localhost:8080
+
+      # Smart Product Search
+      AI_ENABLED: "true"
+      QDRANT_URL: http://qdrant:6333
+      HF_CACHE_DIR: /app/.cache/huggingface
+
+      # Inventory Assistant
+      ASSISTANT_ENABLED: "true"
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: qwen2.5:1.5b
+
+    expose:
+      - "5000"
+
+    volumes:
+      - model_cache:/app/.cache/huggingface
+
+    depends_on:
+      qdrant:
+        condition: service_started
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:5000/api/health').then(r => {if(!r.ok) process.exit(1)}).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+    networks:
+      - stockflow-network
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --tries=1
+        - --spider
+        - http://localhost/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+    networks:
+      - stockflow-network
+
+volumes:
+
+  qdrant_data:
+    external: true
+    name: stockflow_qdrant_data
+
+  model_cache:
+
+networks:
+
+  stockflow-network:
+    driver: bridge

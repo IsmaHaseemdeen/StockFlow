@@ -15,7 +15,7 @@ import {
   CheckCircle
 } from 'lucide-react'
 
-import { useAuth } from '../context/authContext'
+import { useAuth } from  '../context/useAuth.js'
 import { changePassword } from '../services/authService.js'
 
 const emptyForm = {

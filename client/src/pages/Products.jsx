@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 
 import {
@@ -17,6 +16,7 @@ import {
 
 import StatCard from '../components/StatCard'
 import ProductForm from '../components/ProductForm'
+import SemanticSearch from '../components/SemanticSearch.jsx'
 
 import { getCategories } from '../services/categoryService.js'
 
@@ -378,6 +378,10 @@ function Products() {
         />
 
       </div>
+
+      {/* AI Semantic Product Search */}
+
+      <SemanticSearch onSelectProduct={handleEdit} />
 
       {/* Products table container */}
 

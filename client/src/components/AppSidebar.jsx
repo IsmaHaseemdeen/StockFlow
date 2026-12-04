@@ -1,4 +1,3 @@
-
 import { NavLink } from 'react-router-dom'
 
 import {
@@ -10,6 +9,7 @@ import {
   ArrowLeftRight,
   ShoppingCart,
   BarChart3,
+  Sparkles,
   Settings,
   X
 } from 'lucide-react'
@@ -22,6 +22,7 @@ const menuItems = [
   { name: 'Stock Management', path: '/stock', icon: ArrowLeftRight },
   { name: 'Orders', path: '/orders', icon: ShoppingCart },
   { name: 'Reports', path: '/reports', icon: BarChart3 },
+  { name: 'Inventory Assistant', path: '/assistant', icon: Sparkles },
   { name: 'Settings', path: '/settings', icon: Settings }
 ]
 
@@ -109,7 +110,7 @@ function AppSidebar({ isOpen, onClose }) {
                   `}
                 >
 
-                  <Icon size={20} />
+                  <Icon size={20} className="shrink-0" />
 
                   {item.name}
 

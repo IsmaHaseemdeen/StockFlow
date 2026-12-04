@@ -17,7 +17,7 @@ import {
   Truck
 } from 'lucide-react'
 
-import { useAuth } from '../context/authContext'
+import { useAuth } from '../context/useAuth.js'
 
 function Login() {
 
