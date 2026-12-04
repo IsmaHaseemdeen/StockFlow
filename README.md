@@ -1,4 +1,4 @@
-# StockFlow — AI-Enhanced Inventory Management System
+# StockFlow - AI-Enhanced Inventory Management System
 
 **A full-stack, AI-enhanced inventory management application featuring semantic product search, intelligent inventory assistance, containerized infrastructure, automated testing and continuous integration.**
 
