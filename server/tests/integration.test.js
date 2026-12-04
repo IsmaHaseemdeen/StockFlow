@@ -518,3 +518,62 @@ test('AI search returns 503 when AI is disabled', async () => {
 
 });
 
+test('Inventory assistant rejects empty questions', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/assistant')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            question: '   '
+        });
+
+    assert.equal(response.status, 400);
+
+});
+
+test('Inventory assistant rejects oversized questions', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/assistant')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            question: 'a'.repeat(501)
+        });
+
+    assert.equal(response.status, 400);
+
+});
+
+test('Inventory assistant returns 503 when disabled', async () => {
+
+    const previous =
+        process.env.ASSISTANT_ENABLED;
+
+    process.env.ASSISTANT_ENABLED = 'false';
+
+    try {
+
+        const response = await request(app)
+            .post('/api/ai/assistant')
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({
+                question: 'Summarize my inventory'
+            });
+
+        assert.equal(response.status, 503);
+
+    } finally {
+
+        if (previous === undefined) {
+
+            delete process.env.ASSISTANT_ENABLED;
+
+        } else {
+
+            process.env.ASSISTANT_ENABLED = previous;
+
+        }
+
+    }
+
+});

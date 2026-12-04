@@ -29,9 +29,16 @@ services:
       NODE_ENV: production
       PORT: 5000
       CLIENT_URL: http://localhost:8080
+
+      # Smart Product Search
       AI_ENABLED: "true"
       QDRANT_URL: http://qdrant:6333
       HF_CACHE_DIR: /app/.cache/huggingface
+
+      # Inventory Assistant
+      ASSISTANT_ENABLED: "true"
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: qwen2.5:1.5b
 
     expose:
       - "5000"

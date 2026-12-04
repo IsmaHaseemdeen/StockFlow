@@ -93,3 +93,15 @@ test('AI reindex rejects unauthenticated requests', async () => {
     assert.equal(response.status, 401);
 
 });
+
+test('Inventory assistant rejects unauthenticated requests', async () => {
+
+    const response = await request(app)
+        .post('/api/ai/assistant')
+        .send({
+            question: 'Summarize my inventory'
+        });
+
+    assert.equal(response.status, 401);
+
+});
