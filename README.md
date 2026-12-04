@@ -1220,7 +1220,7 @@ The application requires appropriate database connectivity and sufficient local 
 
 **Isma Haseemdeen**
 
-Computing graduate specializing in Software Engineering and currently pursuing a BSc (Hons) in Data Science.
+Computing graduate specializing in HND in Software Engineering and a BSc (Hons) in Data Science (top-up).
 
 Interests include:
 
